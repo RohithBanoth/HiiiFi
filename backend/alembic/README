@@ -1,0 +1,1 @@
+Database migrations use app.database.engine and Base.metadata. Run Alembic from backend. See the project README for commands.

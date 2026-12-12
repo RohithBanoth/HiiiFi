@@ -1,6 +1,36 @@
 # HiiiFi Messenger
 
-**Current status** — Initial repository setup. No application features have been implemented yet.
+**Current status** — Initial setup includes a FastAPI health check and a React welcome page.
+
+## Run locally
+
+Use Python 3.12 and a recent Node.js release (22.12+ recommended) with npm. Open two PowerShell terminals at the repository root.
+
+### Terminal 1 — FastAPI
+
+```powershell
+cd backend
+python -m venv venv
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+.\venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+
+Skip environment creation and installation on subsequent runs unless dependencies change.
+Open [the health endpoint](http://127.0.0.1:8000/health) to check for `{"app":"HiiiFi Messenger","status":"ok"}`.
+
+### Terminal 2 — React
+
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+Run `npm.cmd ci` on first setup and when the lockfile changes. Open the URL printed by Vite (normally http://localhost:5173). The page checks the backend on load. Select **Check connection** to repeat the check. Stop each server with Ctrl+C.
+
+### Production build
+
+Run `npm.cmd run build` inside `frontend/` to generate `dist/`. Run `npm.cmd run preview` to preview it locally. Vite proxies `/health` to FastAPI at `127.0.0.1:8000` during development and preview. A production web server must also forward `/health` to FastAPI.
 
 ## Project objective
 

@@ -1,5 +1,6 @@
 from alembic import context
 
+from app import models  # Register all tables on Base.metadata
 from app.database import Base, engine
 
 

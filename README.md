@@ -1,22 +1,47 @@
 # HiiiFi Messenger
 
-**Current status** — Initial setup includes a FastAPI health check and a React welcome page.
+**Current status** — React welcome page, FastAPI health checks and PostgreSQL connection setup. No user tables or authentication flows yet.
 
 ## Run locally
 
-Use Python 3.12 and a recent Node.js release (22.12+ recommended) with npm. Open two PowerShell terminals at the repository root.
+Use Python 3.12, PostgreSQL and Node.js 22.12+ with npm. Open two PowerShell terminals at the repository root.
 
-### Terminal 1 — FastAPI
+### Terminal 1 — Backend setup
 
 ```powershell
 cd backend
-python -m venv venv
+if (!(Test-Path venv)) { python -m venv venv }
 .\venv\Scripts\python.exe -m pip install -r requirements.txt
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+1. Start PostgreSQL on `localhost:5432`. In pgAdmin, connect as `postgres`. Check the database list and run `CREATE DATABASE hifi_project_db;` from the postgres database only if the target is missing.
+2. Keep the local `DATABASE_URL` from the template. Put your PostgreSQL password in `DATABASE_PASSWORD` in `backend/.env`, using single quotes. SQLAlchemy handles URL special characters. System environment variables take precedence.
+3. For a new installation, generate a local secret with the command below. It fills an empty key without displaying it. Keep the file private. Never put actual credentials in `.env.example`.
+4. The template sets `JWT_ALGORITHM` to HS256, `ACCESS_TOKEN_EXPIRE_MINUTES` to 30 and `OTP_EXPIRY_MINUTES` to 10. These are placeholders for future features. Leave SMTP host, user, password and sender blank for now. Port 587 is a placeholder.
+
+```powershell
+.\venv\Scripts\python.exe -c "from pathlib import Path; import secrets; p=Path('.env'); s=p.read_text(encoding='utf8'); p.write_text(s.replace('JWT_SECRET_KEY=\n','JWT_SECRET_KEY='+secrets.token_urlsafe(48)+'\n'), encoding='utf8')"
+```
+
+### Verification and migrations
+
+From `backend/`, run the isolated tests and check the current database revision.
+
+```powershell
+.\venv\Scripts\python.exe -m pytest -q
+.\venv\Scripts\python.exe -m alembic current
+```
+
+An empty revision list is expected initially. Alembic uses the same engine and metadata as FastAPI. When migrations exist, review the history with `.\venv\Scripts\python.exe -m alembic history` and apply approved revisions with `.\venv\Scripts\python.exe -m alembic upgrade head`.
+
+### Start FastAPI
+
+```powershell
 .\venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-Skip environment creation and installation on subsequent runs unless dependencies change.
-Open [the health endpoint](http://127.0.0.1:8000/health) to check for `{"app":"HiiiFi Messenger","status":"ok"}`.
+[Application health](http://127.0.0.1:8000/health) checks the API independently. [Database health](http://127.0.0.1:8000/health/db) runs `SELECT 1` and returns HTTP 200 on success or 503 if PostgreSQL is unavailable.
 
 ### Terminal 2 — React
 

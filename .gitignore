@@ -1,0 +1,49 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+.virtualenv/
+
+# Python bytecode and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local configuration and secrets
+.env
+.env.*
+*.env
+.envrc
+!.env.example
+
+# JavaScript dependencies and generated frontend files
+node_modules/
+frontend/dist/
+frontend/build/
+frontend/.vite/
+!package-lock.json
+
+# User uploads and logs
+uploads/
+logs/
+*.log
+*.log.*
+
+# Generated certificates and private keys
+certs/
+certificates/
+*.pem
+*.key
+*.crt
+*.cer
+*.der
+*.p12
+*.pfx
+*.csr
+*.ppk
+id_rsa
+id_ed25519
+id_ecdsa
